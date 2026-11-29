@@ -16,5 +16,6 @@ profiles:
        - dir: /home/kenz/Documents/Arduino/libraries/MidiController
        - MIDIUSB (1.0.5)
        - LiquidCrystal_I2C (2.0.0)
+       - FastLED (3.10.10)
        #- dir: /home/kenz/Documents/Arduino/libraries/MIDIUSB
        #- dir: /home/kenz/Documents/Arduino/libraries/LiquidCrystal_I2C
