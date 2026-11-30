@@ -2,17 +2,16 @@
 #define LOOPER_STATE_BUTTON_H
 
 #include <ButtonControl.h>
+#include <FastLED.h>
 #include "LooperStates.h"
 
 class LooperStateButton : public ButtonControl {
 public:
     LooperStateButton(byte pin, byte channel, byte ccNumber1, byte value1,
+                      CRGB& stateLed,
                       byte ccNumber2 = 0, byte value2 = 0,
                       byte longPressccNumber = 0, byte longPressValue = 0,
-                      unsigned long longPressDurationMs = 0,
-                      byte recordingLedPin = 11,
-                      byte playingLedPin = 12
-                      );
+                      unsigned long longPressDurationMs = 0);
 
     void update() override;
 
@@ -35,8 +34,7 @@ private:
     byte _value2;
     byte _longPressccNumber;
     byte _longPressValue;
-    byte _recordingLedPin;
-    byte _playingLedPin;
+    CRGB& _stateLed;
     unsigned long _lastBlinkTime = 0;
     bool _pausedLedOn = true;
 };

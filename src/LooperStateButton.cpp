@@ -1,12 +1,12 @@
 #include <Arduino.h>
 #include "LooperStateButton.h"
 #include "Debug.h"
+#include "StateLed.h"
 
 LooperStateButton::LooperStateButton(
-    byte pin, byte channel, byte ccNumber1, byte value1,
+    byte pin, byte channel, byte ccNumber1, byte value1, CRGB& stateLed,
     byte ccNumber2, byte value2, byte longPressccNumber,
-    byte longPressValue, unsigned long longPressDurationMs,
-    byte recordingLedPin, byte playingLedPin)
+    byte longPressValue, unsigned long longPressDurationMs)
     : ButtonControl(pin, channel, ccNumber1, value1, longPressccNumber,
                     longPressValue, longPressDurationMs),
         _channel(channel),
@@ -16,12 +16,9 @@ LooperStateButton::LooperStateButton(
         _value2(value2),
         _longPressccNumber(longPressccNumber),
         _longPressValue(longPressValue),
-        _recordingLedPin(recordingLedPin),
-        _playingLedPin(playingLedPin) {}
+        _stateLed(stateLed) {}
 
 void LooperStateButton::init() {
-    pinMode(_recordingLedPin, OUTPUT);
-    pinMode(_playingLedPin, OUTPUT);
     updateStateLeds();
 }
 
@@ -67,17 +64,14 @@ void LooperStateButton::onLongPress() {
 }
 
 void LooperStateButton::updateStateLeds() {
-    digitalWrite(_recordingLedPin, _state == LooperStates::Recording ? HIGH : LOW);
-
-    if (_state == LooperStates::Paused) {
-        if (millis() - _lastBlinkTime >= 500UL) {
-            _lastBlinkTime = millis();
-            _pausedLedOn = !_pausedLedOn;
-        }
-        digitalWrite(_playingLedPin, _pausedLedOn ? HIGH : LOW);
-    } else {
-        digitalWrite(_playingLedPin, _state == LooperStates::Playing ? HIGH : LOW);
+    if (_state == LooperStates::Paused &&
+        millis() - _lastBlinkTime >= 500UL) {
+        _lastBlinkTime = millis();
+        _pausedLedOn = !_pausedLedOn;
     }
+    StateLed::showState(
+        _stateLed, _state,
+        _state != LooperStates::Paused || _pausedLedOn);
 }
 
 void LooperStateButton::sendControlMessage(byte ccNumber, byte value) {
